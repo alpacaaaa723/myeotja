@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>몇 자예요? 공모전 글자 수 비교기</title>
+<meta name="description" content="공모전 슬로건·네이밍·제안 문구 후보를 한 줄씩 넣으면 공백 포함·제외 글자 수, 바이트, 제한 초과 여부를 원고지처럼 한눈에 비교하는 무료 도구.">
+<meta name="theme-color" content="#fbf9f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13201a" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="몇 자예요? 공모전 글자 수 비교기">
+<meta property="og:description" content="후보 문구를 한 줄씩 넣으면 글자 수·바이트·제한 초과를 원고지처럼 비교해 드려요.">
+<meta property="og:image" content="/og.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem("myeotja-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{
+ color-scheme:light dark;
+ --bg:light-dark(#f7f4ea,#101a15);
+ --paper:light-dark(#fffefa,#16241d);
+ --ink:light-dark(#1b261f,#e6efe8);
+ --mute:light-dark(#5f6c63,#9db1a4);
+ --line:light-dark(#e6e1d2,#26392f);
+ --grid:light-dark(#2f7d5b,#5fbf91);
+ --grid-2:light-dark(#2f7d5b8c,#5fbf9180);
+ --soft:light-dark(#e6f0e9,#1f3529);
+ --red:light-dark(#c8102e,#ff6b7d);
+ --red-soft:light-dark(#fbe7ea,#3a1c22);
+ --shadow:0 1px 0 #ffffff0d inset,0 24px 48px -32px light-dark(#0b3b2570,#000c);
+ --r:14px;
+ --serif:"Gowun Batang",ui-serif,serif;
+ --sans:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;
+ background-image:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(--grid) 10%,transparent),transparent 70%)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);text-decoration:none}
+.brand svg{width:30px;height:30px;flex:none}
+.icon-btn{width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.icon-btn svg{width:18px;height:18px}
+
+/* hero */
+.hero{padding:clamp(18px,4vw,48px) 0 clamp(20px,3vw,32px)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--grid);background:var(--soft);border-radius:999px;padding:5px 12px;margin-bottom:14px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--grid)}
+h1{font:700 clamp(36px,6.4vw,64px)/1.05 var(--serif);margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--grid)}
+.lead{color:var(--mute);margin:0;max-width:56ch;font-size:clamp(15px,1.6vw,17px);text-wrap:pretty}
+
+/* cards */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line)}
+.card-h h2{font:600 15px/1.3 var(--sans);margin:0;display:flex;align-items:center;gap:8px}
+.tag{font:600 12px/1 var(--sans);color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-variant-numeric:tabular-nums}
+
+/* manuscript sheet */
+.sheet{border:1.5px solid var(--grid);overflow:hidden}
+.sheet .card-h{border-bottom-color:var(--grid-2);background:color-mix(in srgb,var(--grid) 5%,var(--paper))}
+.sheet-body{padding:18px 40px 18px 20px}
+.cur{font-size:14px;color:var(--mute);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg{display:flex;flex-direction:column;gap:7px;container-type:inline-size}
+.mr{position:relative;display:grid;grid-template-columns:repeat(var(--cols,20),minmax(0,1fr));border-top:1.5px solid var(--grid);border-left:1.5px solid var(--grid)}
+.mr::after{content:attr(data-n);position:absolute;left:100%;bottom:-2px;padding-left:6px;font:500 10px/1 var(--sans);color:var(--mute);font-variant-numeric:tabular-nums}
+.mr span{aspect-ratio:1;border-right:1.5px solid var(--grid);border-bottom:1.5px solid var(--grid);display:flex;align-items:center;justify-content:center;font:400 clamp(13px,2.4vw,26px)/1 var(--serif);font-size:min(28px,calc(58cqi / var(--cols,20)))}
+.mr span.sp{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--grid) 12%,transparent) 5px 6px)}
+.mr span.over{background:var(--red-soft);color:var(--red)}
+.mr span.cut{box-shadow:inset 3px 0 0 var(--red)}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:end;margin-top:18px}
+.big{font:700 clamp(44px,7vw,72px)/.9 var(--serif);font-variant-numeric:tabular-nums}
+.big small{font-size:.36em;color:var(--mute);font-weight:400;margin-left:4px}
+.meter{display:grid;gap:8px;padding-bottom:4px}
+.pill{justify-self:start;display:inline-flex;align-items:center;gap:6px;font:700 14px/1 var(--sans);padding:7px 12px;border-radius:999px}
+.pill.ok{color:var(--grid);background:var(--soft)}
+.pill.bad{color:var(--red);background:var(--red-soft)}
+.pill.idle{color:var(--mute);background:var(--bg)}
+.bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar b{display:block;height:100%;border-radius:inherit;background:var(--grid);width:0}
+.bar.bad b{background:var(--red)}
+.sub{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+
+/* controls */
+.ctl{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.pad{padding:20px}
+label,.lbl{font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+textarea,input{width:100%;font:16px/1.7 var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;transition:border-color .15s,background .15s}
+textarea{min-height:200px;resize:vertical}
+textarea:hover,input:hover{border-color:var(--grid-2)}
+textarea:focus,input:focus{background:var(--paper);border-color:var(--grid);outline:3px solid color-mix(in srgb,var(--grid) 25%,transparent);outline-offset:0}
+button:focus-visible,tr:focus-visible{outline:3px solid color-mix(in srgb,var(--grid) 45%,transparent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 14px var(--sans);min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{border-color:var(--grid-2);background:var(--soft)}
+.btn.primary{background:var(--grid);border-color:var(--grid);color:var(--paper)}
+.btn.primary:hover{background:color-mix(in srgb,var(--grid) 88%,#000)}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;width:100%}
+.seg button{font:600 14px var(--sans);min-height:38px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--paper);color:var(--grid);box-shadow:0 1px 3px #0000001f,0 0 0 1px var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{font:600 13px var(--sans);min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.chips button:hover{border-color:var(--grid-2)}
+.chips button.on{background:var(--grid);border-color:var(--grid);color:var(--paper)}
+.hint{color:var(--mute);font-size:13px;margin:10px 0 0}
+.toast{color:var(--grid);font-size:13px;font-weight:600}
+.gap{height:18px}
+
+/* table */
+.tbl{margin-top:20px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th,td{padding:13px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.02em;background:color-mix(in srgb,var(--bg) 60%,var(--paper))}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.i{width:1%;color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+tbody tr[data-i]{cursor:pointer;transition:background .12s}
+tbody tr[data-i]:hover td{background:color-mix(in srgb,var(--grid) 5%,transparent)}
+tr.pick td{background:color-mix(in srgb,var(--grid) 10%,transparent)!important}
+tr.pick td.i{color:var(--grid);font-weight:700}
+td.t{font-weight:500;word-break:keep-all;overflow-wrap:anywhere}
+td.n.cur-col{color:var(--ink);font-weight:700}
+.st{display:inline-block;font:600 12px/1 var(--sans);padding:6px 9px;border-radius:999px}
+.st.ok{color:var(--grid);background:var(--soft)}
+.st.bad{color:var(--red);background:var(--red-soft)}
+.empty{color:var(--mute);padding:28px 16px;text-align:center}
+
+footer{color:var(--mute);font-size:13px;padding-block:36px 48px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+footer b{color:var(--ink);font-weight:600}
+
+@media(max-width:760px){.ctl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .sheet-body{padding:14px 30px 14px 12px}
+ .pad{padding:16px}
+ .meta{grid-template-columns:1fr}
+ table{font-size:14px}
+ .stack thead{display:none}
+ .stack tr[data-i]{display:grid;grid-template-columns:auto 1fr;padding:12px 14px;gap:2px 10px;border-bottom:1px solid var(--line)}
+ .stack tbody tr:last-child{border-bottom:0}
+ .stack tr.pick{background:color-mix(in srgb,var(--grid) 10%,transparent)}
+ .stack tr.pick td{background:none!important}
+ .stack td{border:0;padding:2px 0;background:none}
+ .stack td.i{grid-row:span 5;padding-top:3px}
+ .stack td.t{padding-bottom:6px}
+ .stack td.n{display:flex;justify-content:space-between;text-align:start;font-size:13px}
+ .stack td.n::before{content:attr(data-l);color:var(--mute);font-weight:400}
+}
+@media(prefers-reduced-motion:no-preference){.mr span{transition:background .2s,color .2s}.bar b{transition:width .3s ease}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top">
+  <a class="brand" href="/" aria-label="몇 자예요? 처음으로">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="var(--grid)"/><path d="M8 9h16M8 16h16M8 23h16M13 9v14M19 9v14" stroke="var(--paper)" stroke-width="1.6" fill="none"/><path d="M19 16h5v7h-5z" fill="var(--red)"/></svg>
+   몇 자예요?
+  </a>
+  <button class="icon-btn" id="theme" type="button" aria-label="화면 밝기 바꾸기">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+ </header>
+
+ <main>
+  <section class="hero">
+   <span class="eyebrow"><i></i>공모전 글자 수 비교기</span>
+   <h1>이 문구, <em>몇 자</em>예요?</h1>
+   <p class="lead">슬로건·네이밍·제안 문구 후보를 한 줄에 하나씩 적으면 글자 수와 제한 초과 여부를 바로 비교해 드려요. 표에서 후보를 고르면 원고지에 한 자씩 옮겨 그립니다.</p>
+  </section>
+
+  <section class="card sheet" aria-label="원고지 미리보기">
+   <div class="card-h">
+    <h2>원고지 미리보기 <span class="tag" id="pickTag">후보 1</span></h2>
+    <span class="cur" id="curTxt"></span>
+   </div>
+   <div class="sheet-body">
+    <div class="mg" id="mg"></div>
+    <div class="meta">
+     <div class="big" id="bigN" aria-live="polite">0<small>자</small></div>
+     <div class="meter">
+      <span class="pill idle" id="state"></span>
+      <div class="bar" id="bar"><b></b></div>
+      <div class="sub" id="sub"></div>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <section class="ctl">
+   <div class="card pad">
+    <label for="txt">후보 문구 <span class="tag" id="cnt">0개</span></label>
+    <textarea id="txt" spellcheck="false" placeholder="한 줄에 하나씩 적어 주세요&#10;예) 오늘의 한 줄이 내일의 상이 됩니다"></textarea>
+    <div class="row" style="margin-top:12px">
+     <button class="btn primary" id="copy" type="button">결과 복사</button>
+     <button class="btn" id="sample" type="button">예시 넣기</button>
+     <button class="btn" id="clear" type="button">비우기</button>
+     <span class="toast" id="msg" role="status"></span>
+    </div>
+   </div>
+   <div class="card pad">
+    <label for="lim">제한 <span class="tag" id="unitTag">자</span></label>
+    <input id="lim" type="number" min="1" max="2000" inputmode="numeric">
+    <div class="chips" id="presets" aria-label="자주 쓰는 제한"></div>
+    <div class="gap"></div>
+    <span class="lbl" id="modeLbl">세는 기준</span>
+    <div class="seg" id="modes" role="group" aria-labelledby="modeLbl"></div>
+    <p class="hint">바이트는 한글 2바이트·영문 1바이트(EUC-KR 방식) 기준이에요. 제한을 넘는 칸은 원고지에서 붉게 표시됩니다.</p>
+   </div>
+  </section>
+
+  <section class="card tbl" aria-label="후보 비교표">
+   <div class="card-h"><h2>후보 비교</h2><span class="hint" style="margin:0">행을 누르면 원고지에 그려져요</span></div>
+   <table class="stack" id="tbl">
+    <thead><tr><th>#</th><th>후보</th><th class="n">공백 포함</th><th class="n">공백 제외</th><th class="n">바이트</th><th class="n">제한까지</th></tr></thead>
+    <tbody id="tb"></tbody>
+   </table>
+  </section>
+  <p class="hint">처음 들어 있는 문구는 사용 예시예요. 입력한 내용은 서버로 보내지 않고 이 브라우저에만 저장됩니다.</p>
+ </main>
+
+ <footer>
+  <span>원고지 한 칸에 한 글자, 띄어쓰기도 한 칸으로 셉니다.</span>
+  <span><b>몇 자예요?</b> · AI(Claude)와 함께 기획·제작</span>
+ </footer>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SAMPLE="제복의 무게만큼, 인권을 무겁게\n인권을 지키는 경찰, 신뢰로 답하는 국민\n가장 가까운 곳에서, 국민의 인권을 지킵니다\n당신이 아는 그 사람, 나라가 찾던 인재입니다";
+const MODES=[["with","공백 포함"],["without","공백 제외"],["bytes","바이트"]];
+const PRE=[20,30,50,100,300,1000];
+const KEY="myeotja";
+let st={txt:SAMPLE,lim:30,mode:"with",pick:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s.txt==="string")st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chars=s=>[...s];
+const ws=c=>/\s/.test(c);
+const bw=c=>c.codePointAt(0)>127?2:1;
+const count=s=>{const a=chars(s);let b=0;for(const c of a)b+=bw(c);return{with:a.length,without:a.filter(c=>!ws(c)).length,bytes:b}};
+const lines=()=>st.txt.split("\n").map(l=>l.trim()).filter(Boolean);
+const unit=()=>st.mode==="bytes"?"바이트":"자";
+const narrow=matchMedia("(max-width:520px)");
+
+function drawGrid(line){
+ const a=chars(line||""),len=a.length,lim=st.lim;
+ const maxCols=narrow.matches?10:20;
+ const cols=Math.max(10,Math.min(maxCols,Math.max(len,lim)));
+ // 글자 + 제한선이 보이도록, 단 제한이 아주 크면 두 줄 여유만 보여 줌
+ const need=Math.max(len+1,Math.min(lim+1,len+cols*2));
+ const rows=Math.max(2,Math.ceil(need/cols));
+ let idx=0,cut=false,h="";
+ for(let r=0;r<rows;r++){
+  h+=`<div class="mr" data-n="${(r+1)*cols}">`;
+  for(let k=0;k<cols;k++){
+   const i=r*cols+k,c=a[i],cls=[];
+   if(c!==undefined){
+    const counted=st.mode==="without"?!ws(c):true;
+    if(counted)idx+=st.mode==="bytes"?bw(c):1;
+    if(ws(c))cls.push("sp");
+    if(idx>lim&&counted){cls.push("over");if(!cut){cls.push("cut");cut=true}}
+   }else if(!cut&&st.mode!=="bytes"){
+    idx++;if(idx>lim){cls.push("cut");cut=true}
+   }
+   h+=`<span class="${cls.join(" ")}">${c&&!ws(c)?esc(c):""}</span>`;
+  }
+  h+="</div>";
+ }
+ $("mg").style.setProperty("--cols",cols);$("mg").innerHTML=h;
+}
+
+function render(){
+ const L=lines();if(st.pick>=L.length)st.pick=0;
+ const cur=L[st.pick]||"",c=count(cur),n=c[st.mode],left=st.lim-n,u=unit();
+ drawGrid(cur);
+ $("pickTag").textContent=L.length?`후보 ${st.pick+1} / ${L.length}`:"후보 없음";
+ $("curTxt").textContent=cur;
+ $("bigN").innerHTML=`${n}<small>${u}</small>`;
+ const s=$("state");
+ if(!cur){s.className="pill idle";s.textContent="후보를 입력해 주세요"}
+ else if(left>=0){s.className="pill ok";s.textContent=`✓ 제한 ${st.lim}${u}까지 ${left} 남음`}
+ else{s.className="pill bad";s.textContent=`✕ ${-left}${u} 초과`}
+ $("bar").className="bar"+(left<0?" bad":"");
+ $("bar").firstElementChild.style.width=(cur?Math.min(100,n/st.lim*100):0)+"%";
+ $("sub").textContent=cur?`공백 포함 ${c.with}자 · 공백 제외 ${c.without}자 · ${c.bytes}바이트`:"";
+ $("cnt").textContent=`${L.length}개`;
+ $("unitTag").textContent=u;
+ const col={with:2,without:3,bytes:4}[st.mode];
+ const labels=["#","후보","공백 포함","공백 제외","바이트","제한까지"];
+ $("tb").innerHTML=L.length?L.map((l,i)=>{const k=count(l),r=st.lim-k[st.mode];
+  const v=[k.with,k.without,k.bytes];
+  return `<tr data-i="${i}" tabindex="0" class="${i===st.pick?"pick":""}" aria-selected="${i===st.pick}">`+
+   `<td class="i">${i+1}</td><td class="t">${esc(l)}</td>`+
+   v.map((x,j)=>`<td class="n${j+2===col?" cur-col":""}" data-l="${labels[j+2]}">${x}</td>`).join("")+
+   `<td class="n" data-l="제한까지"><span class="st ${r>=0?"ok":"bad"}">${r>=0?r+" 남음":(-r)+" 초과"}</span></td></tr>`}).join("")
+  :`<tr><td class="empty" colspan="6">아직 후보가 없어요. 위 칸에 한 줄씩 적거나 ‘예시 넣기’를 눌러 보세요.</td></tr>`;
+ $("presets").innerHTML=PRE.map(p=>`<button type="button" data-p="${p}" class="${p===st.lim?"on":""}" aria-pressed="${p===st.lim}">${p}</button>`).join("");
+ $("modes").innerHTML=MODES.map(([k,t])=>`<button type="button" data-m="${k}" class="${k===st.mode?"on":""}" aria-pressed="${k===st.mode}">${t}</button>`).join("");
+ save();
+}
+
+let tmr;const toast=t=>{$("msg").textContent=t;clearTimeout(tmr);tmr=setTimeout(()=>$("msg").textContent="",2400)};
+const pick=i=>{st.pick=i;render();$("mg").closest("section").scrollIntoView({behavior:"smooth",block:"nearest"})};
+
+$("txt").value=st.txt;$("lim").value=st.lim;
+$("txt").addEventListener("input",e=>{st.txt=e.target.value;render()});
+$("lim").addEventListener("input",e=>{const v=parseInt(e.target.value,10);if(v>0){st.lim=Math.min(v,2000);render()}});
+$("presets").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;st.lim=+b.dataset.p;$("lim").value=st.lim;render()});
+$("modes").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;st.mode=b.dataset.m;render()});
+$("tb").addEventListener("click",e=>{const r=e.target.closest("tr[data-i]");if(r)pick(+r.dataset.i)});
+$("tb").addEventListener("keydown",e=>{const r=e.target.closest("tr[data-i]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(+r.dataset.i);$("tb").querySelector(`tr[data-i="${r.dataset.i}"]`)?.focus()}});
+$("clear").addEventListener("click",()=>{st.txt="";$("txt").value="";st.pick=0;render();$("txt").focus()});
+$("sample").addEventListener("click",()=>{st.txt=SAMPLE;$("txt").value=SAMPLE;st.pick=0;render();toast("예시를 넣었어요")});
+$("copy").addEventListener("click",async()=>{
+ const L=lines();if(!L.length){toast("복사할 후보가 없어요");return}
+ const t=["후보\t공백 포함\t공백 제외\t바이트",...L.map(l=>{const k=count(l);return `${l}\t${k.with}\t${k.without}\t${k.bytes}`})].join("\n");
+ try{await navigator.clipboard.writeText(t);toast("복사했어요 · 엑셀·시트에 바로 붙여 넣을 수 있어요")}catch(e){toast("복사가 막혀 있어요. 표를 직접 선택해 복사해 주세요")}
+});
+$("theme").addEventListener("click",()=>{
+ const root=document.documentElement;
+ const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+ root.dataset.theme=dark?"light":"dark";
+ try{localStorage.setItem("myeotja-theme",root.dataset.theme)}catch(e){}
+});
+narrow.addEventListener("change",render);
+render();
+}
+</script>
+</body>
+</html>
